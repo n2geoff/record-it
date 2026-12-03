@@ -23,8 +23,8 @@ You may contribute in several ways like:
 
 ## Developing
 
-There is only one main source file in the project. It is the [/src/index.js](/src/index.js).
-The [test/index.spec.js](test/index.spec.js) is for now the only unit test file in the project.
+There is only one main source file in the project. It is the [/src/record.js](/src/record.js).
+The [test/record.spec.js](test/record.spec.js) is for now the only unit test file in the project.
 
 The `dist` includes the minified version of the source code.
 
@@ -33,12 +33,12 @@ The `dist` includes the minified version of the source code.
 Run unit tests using this command:
 
 ```bash
-npm test
+bun run test
 ```
 
 ## Reporting a bug
 
-Use the [GitHub issue tracker](https://github.com/n2geoff/js-lib/issues) to report any bug you find.
+Use the [GitHub issue tracker](https://github.com/n2geoff/record.js/issues) to report any bug you find.
 Bugs description should include:
 
 * How to reproduce the bug;
@@ -48,11 +48,11 @@ Would be nice to have some code showing how to reproduce the code, you may use [
 
 ## Request a feature
 
-Use the [GitHub issue tracker](https://github.com/n2geoff/js-lib/issues) to request a new feature.
+Use the [GitHub issue tracker](https://github.com/n2geoff/record.js/issues) to request a new feature.
 
 Keep in mind, this is a pure javascript library
 
-Feel free to port it to your favorite framework, such as [RiotJS](http://riotjs.com), Angular or VueJs in a new repository.
+Feel free to port it to your favorite framework, such as [MiteJS](https://github.com/n2geoff/mite), [RiotJS](http://riotjs.com), Angular or VueJs in a new repository.
 
 ## Commit message
 
@@ -64,7 +64,7 @@ If it is supported in all major browers without transpiling, then please use tho
 
 Currently all ES5 and ES6/ES2015 are available.
 
-This project is linted agaist [JSHint](https://github.com/jshint/jshint) and the [`.jshintrc`](.jshintrc) is dead-simple, and all you need to followed. 
+This project is linted agaist [ESLint](https://eslint.org/) and the [`eslint.config.js`](eslint.config.js) is of standard affair, and all you need to followed. 
 
 Thank you for reading this.
 

@@ -1,20 +1,18 @@
 {
-  "name": "record.js",
-  "version": "0.8.1",
-  "description": "dead-simple storage-collection library",
+  "name": "record-it",
+  "version": "0.9.9",
+  "description": "simple object records storage library",
   "main": "src/record.js",
+  "type": "module",
   "directories": {
     "doc": "docs",
     "lib": "lib",
     "test": "test"
   },
   "scripts": {
-    "build": "npm run build:es && npm run build:es:min && npm run build:cjs",
-    "build:es": "esbuild src/record.js --minify-whitespace --format=esm --outfile=dist/record.js",
-    "build:es:min": "esbuild src/record.js --minify --sourcemap --format=esm --outfile=dist/record.min.js",
-    "build:cjs": "esbuild src/record.js --minify-whitespace --format=cjs --platform=node --outfile=dist/record.cjs.js",
-    "test": "npm run lint && npm run build && npx tape test/*.spec.js",
-    "lint": "npx eslint src/record.js"
+    "build": "bun build ./src/record.js --outdir ./dist --minify --sourcemap=linked --entry-naming '[dir]/[name].min.[ext]'",
+    "test": "bun run lint && bun run build && bun test test/record.test.js",
+    "lint": "bunx eslint src/record.js"
   },
   "repository": {
     "type": "git",
@@ -32,7 +30,9 @@
   "license": "MIT",
   "dependencies": {},
   "devDependencies": {
-    "eslint": "^8.21.0",
-    "tape": "^5.5.3"
+    "@eslint/eslintrc": "^3.3.7",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
   }
 }

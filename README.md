@@ -1,4 +1,4 @@
-# Record.js
+# Record It
 
 > A minimalistic object collection library
 
@@ -12,7 +12,7 @@ Records can be exported to JSON, with no internal metadata[*], so you can import
 - Zero-Dependencies
 - Saves to LocalStorage (if available)
 - Data saved, and exported as simple JSON
-- Browser ESM or Nodejs (use `require('record.cjs.js').default`)
+- ESM for Browser, Node.js, or Bun
 
 ### Why
 
@@ -20,8 +20,9 @@ Sometimes having a simple single-user data storage library that stays out of you
 
 ## Getting Started
 
-- [Download Library](https://raw.githubusercontent.com/n2geoff/record.js/master/dist/record.min.js), then...
+- [Download Library](https://raw.githubusercontent.com/n2geoff/record.js/master/dist/record.min.js), then import it
 
+    import { Record } from "./record.min.js";
 
 create a new record collection (in-memory)
 
@@ -30,7 +31,7 @@ create a new record collection (in-memory)
 add something to the collection
 
     pets.add({"name": "Fluffy", "type": "cat"});
-    // [{"id": "123fk91j7", "name": "Fluffy", "type": "cat"}]
+    // {"id": "123fk91j7", "name": "Fluffy", "type": "cat"}
 
 an `id` field is auto-generated if not provided, this allows easy record retrieval via
 
@@ -44,7 +45,7 @@ you can also find items via properties like
 
 and when it comes time to update you can do that to
 
-    var fluffy = pets.find({"name": "Fluffy"})[0]; // one record
+    let fluffy = pets.find({"name": "Fluffy"})[0]; // one record
     fluffy.age = 25;
 
     pets.update(fluffy);
@@ -61,15 +62,15 @@ so, no records, right?
 
 ### API
 
-The public API is very simple, you really only need 4 methods: `add`, `update`, `remove`, and `find`.
+The public API is very simple, you really only need 4 methods: `add`, `update`, `remove`, and `find` — plus `.dump()` to export your data.
 
 | Method | Description |
 |---|---|
-| `.add(object)`       | Adds entry to collection and returns entry(s) added |
-| `.update(object)`    | Updates a record |
+| `.add(object or object[])`       | Adds entry/entries to collection and returns them |
+| `.update(object)`    | Updates a record by `id` (merges with existing), returns updated record or false |
 | `.remove(id or object)` | Removes entry(s) from collection and returns removed |
 | `.find(id or object)`   | find all, find by id, or find by filter, returns array of entries |
-| `.dump()`   | saves records to JSON file |
+| `.dump()`   | downloads records as a JSON file (browser) |
 
 #### Length (Count Records)
 As `Records` are just plain JavaScript Arrays, you can use `.length` to determine the number of results returned, for example:
@@ -84,22 +85,20 @@ cats.length;  // 0
 
 ### Options
 
-Records.js constructor supports a few options passed in as an `object`
+The Record constructor supports a few options passed in as an `object`
 
-- **store**: localStorage KEY to use. This actives localStorage if available
-- **stores**: TBD
+- **store**: localStorage KEY to use. This activates localStorage if available
 - **debug**: may logout useful information, maybe not;)
-- **fields**: TBD
 
 ## Tests
 
-    npm test
+    bun run test
 
 ## Build
 
-    npm install esbuild -g
+    bun install
 
-    npm run build
+    bun run build
 
 ## Support
 

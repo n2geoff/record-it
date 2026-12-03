@@ -1,10 +1,10 @@
-/*! Record.js v0.8.0 | MIT | https://github.com/n2geoff/record.js */
+/*! Record It v0.9.9 | MIT | https://github.com/n2geoff/record.js */
 /*
- * Record.js
+ * Record It
  *
  * A dead-simple object collection library
  */
-class Record {
+export class Record {
     /**
      * @constructor
      *
@@ -49,86 +49,86 @@ class Record {
     }
 
     /**
-     * Add record to collection creating an sudo unique id if
+     * Add record(s) to collection creating a pseudo unique id if
      * one not provided
      *
      * @example
      * // add pet to collection
      * let dog = pets.add({"name": "Yonkers", "age": 5});
-     * // > [{"id": "14rj345k9", "name": "Yonkers", "age": 5}]
+     * // > {"id": "14rj345k9", "name": "Yonkers", "age": 5}
      *
-     * @param {Object} entry - object(s) you want to store
-     * @returns {object} entry added
+     * @example
+     * // add multiple pets
+     * let dogs = pets.add([{"name": "Yonkers"}, {"name": "Biscuit"}]);
+     * // > [{"id": "...", "name": "Yonkers"}, {"id": "...", "name": "Biscuit"}]
+     *
+     * @param {Object|Array<Object>} entry - object(s) you want to store
+     * @returns {Object|Array<Object>} entry/entries added
      */
     add(entry) {
 
-        // for array of entries
-        if (Array.isArray(entry)) {
-            // temp array
-            let entries = [];
+        // normalize to array of entries
+        let entries = Array.isArray(entry) ? entry : [entry];
 
-            entry.forEach(() => {
-                // add id if not provided
-                if (!entry.id) {
-                    entry.id = Math.random().toString(36).substr(2, 9);
-                }
+        // validate and add each entry
+        let added = entries.map((item) => {
 
-                // add entry to records collection
-                this.records.push(entry);
+            // sanity check
+            if (!item || typeof item !== "object") {
+                throw new TypeError("add() expects an object");
+            }
 
-                // used to return all added
-                this.entries.push(entry);
-            });
-
-            // save to storage
-            this._save();
-
-            // return added entry(s)
-            return entries;
-
-            // if single entry
-        } else {
             // add id if not provided
-            if (!entry.id) {
-                entry.id = Math.random().toString(36).substr(2, 9);
+            if (!item.id) {
+                item.id = this._id();
             }
 
             // add entry to records collection
-            this.records.push(entry);
-
-            // save to storage
-            this._save();
+            this.records.push(item);
 
             // return added entry
-            return entry;
-        }
+            return item;
+        });
+
+        // save to storage
+        this._save();
+
+        // return single entry if one was added
+        return added.length === 1 ? added[0] : added;
     }
 
     /**
-     * Updates a Record
+     * Updates a Record by id (merges with existing record)
      *
-     * @param {Object} entry
+     * @example
+     * // update pet by id
+     * pets.update({"id": "14rj345k9", "age": 6});
+     * // > {"id": "14rj345k9", "name": "Yonkers", "age": 6}
+     *
+     * @param {Object} entry - record to update (must include id)
+     * @returns {Object|boolean} updated record, or false if not found
      */
     update(entry) {
 
-        // find entry index
-        var idx = this.records.indexOf(entry);
+        // find entry index by id
+        let idx = this.records.findIndex((record) => {
+            return record.id === entry.id;
+        });
 
         // sanity check
-        if (this.records[idx].id === entry.id) {
+        if (idx !== -1) {
 
-            // update record
-            this.records.splice(idx, 1, entry);
+            // merge update into existing record
+            this.records[idx] = { ...this.records[idx], ...entry };
 
             // save to storage
             this._save();
 
-            return entry;
+            return this.records[idx];
 
         } else {
             return false;
         }
-
     }
 
     /**
@@ -151,9 +151,9 @@ class Record {
      */
     find(key) {
 
-        // return all records
+        // return all records (copy, not internal array)
         if (!key) {
-            return this.records;
+            return [...this.records];
         }
 
         // find by id
@@ -187,7 +187,7 @@ class Record {
      * @example
      * // remove all records by type
      * let removed = collection.remove({"type": "cat"});
-     * // > []
+     * // > [{"id": "...", "name": "Whiskers", "type": "cat"}, {"id": "...", "name": "Mittens", "type": "cat"}]
      *
      * @param {any} entry - (optional)
      *
@@ -195,7 +195,7 @@ class Record {
      */
     remove(entry) {
 
-        // use clear() to remove all
+        // sanity check, nothing removed
         if (!entry || Array.isArray(entry)) {
             this._log(console.error("remove() accepts a single object"));
             return [];
@@ -205,9 +205,7 @@ class Record {
         let entries = this.find(entry);
 
         // remove all matching records
-        entries.forEach((item) => {
-            this.records.splice(this.records.indexOf(item), 1);
-        });
+        this.records = this.records.filter((item) => !entries.includes(item));
 
         // save to storage
         this._save();
@@ -222,6 +220,24 @@ class Record {
 
         // save to storage
         this._save();
+    }
+
+    /**
+     * Generate a pseudo unique string id
+     *
+     * @private
+     *
+     * @returns {string} id
+     * @memberof Record
+     */
+    _id() {
+        // prefer native UUID when available
+        if (typeof crypto !== "undefined" && crypto.randomUUID) {
+            return crypto.randomUUID();
+        }
+
+        // fallback
+        return Math.random().toString(36).slice(2);
     }
 
     /**
@@ -247,7 +263,17 @@ class Record {
      */
     _load() {
         if (this.store && localStorage) {
-            return JSON.parse(localStorage.getItem(this.store)) || [];
+            try {
+                // parse stored records
+                let data = JSON.parse(localStorage.getItem(this.store));
+
+                // sanity check
+                return Array.isArray(data) ? data : null;
+
+            } catch (e) {
+                this._log("record.js: corrupt store, resetting", e);
+                return null;
+            }
         }
     }
 
@@ -261,14 +287,12 @@ class Record {
     dump() {
         function download(filename, content) {
             let a = document.createElement("a");
-            let file = new Blob([content], { type: "text/plain" });
+            let file = new Blob([content], { type: "application/json" });
             a.href = URL.createObjectURL(file);
             a.download = filename;
             a.click();
         }
 
-        download(`${this.store || "data"}.json`, JSON.stringify(this._load(), null, 4));
+        download(`${this.store || "data"}.json`, JSON.stringify(this.records, null, 4));
     }
 }
-
-export default Record;
