@@ -1,108 +1,128 @@
-### Record.js API
+# Record It API
 
--   [constructor][1]
--   [add][2]
--   [find][3]
--   [remove][4]
--   [count][5]
+- [constructor](#constructor)
+- [add](#add)
+- [update](#update)
+- [find](#find)
+- [remove](#remove)
+- [clear](#clear)
+- [dump](#dump)
 
 ## constructor
 
+```js
+new Record(opts)
+```
+
+Creates a new collection. With no options, records live in memory only.
+
 **Parameters**
 
--   `opts` **[object][6]** 
-    -   `opts.store` **[object][6]** localStorage ID to use
-    -   `opts.debug` **[object][6]** show console logs
--   `init` **[array][7]** collection to start with
+- `opts` **object** (optional)
+    - `opts.store` **string** — localStorage key to use. Activates persistence if `localStorage` is available; stored records are loaded on construction.
+    - `opts.debug` **boolean** — show console logs (defaults to `false`)
 
-**Examples**
-
-```javascript
-// create a new record (in-memory)
+```js
+// in-memory collection
 let pets = new Record();
+
+// persisted collection
+let pets = new Record({ store: "pets" });
 ```
 
-```javascript
-// create a new record (localStorage)
-let pets = new Record({"store": "pets"});
-```
+If the stored data is corrupt or not an array, the collection starts empty.
 
 ## add
 
-Add record to collection creating an sudo unique id if
-one not provided
+Add record(s) to the collection. A unique string `id` is generated if one is not provided.
 
 **Parameters**
 
--   `entry` **[Object][6]** object(s) you want to store
+- `entry` **object | object[]** — record(s) to store
 
-**Examples**
+**Returns** the added record, or an array of records if multiple were added. Throws `TypeError` for non-object entries.
 
-```javascript
-// add pet to collection
-let dog = pets.add({"name": "Yonkers", "age": 5});
-// > [{"id": "14rj345k9", "name": "Yonkers", "age": 5}]
+```js
+// add a single record
+let dog = pets.add({ name: "Yonkers", age: 5 });
+// > { id: "14rj345k9", name: "Yonkers", age: 5 }
+
+// add multiple records
+let dogs = pets.add([{ name: "Yonkers" }, { name: "Biscuit" }]);
+// > [{ id: "...", name: "Yonkers" }, { id: "...", name: "Biscuit" }]
 ```
 
-Returns **[object][6]** entry added
+## update
+
+Update a record by `id`. The entry is merged into the existing record, so partial updates are fine.
+
+**Parameters**
+
+- `entry` **object** — must include an `id`; other fields overwrite the existing record's fields
+
+**Returns** the updated record, or `false` if no record matches the id.
+
+```js
+// partial update by id
+pets.update({ id: "14rj345k9", age: 6 });
+// > { id: "14rj345k9", name: "Yonkers", age: 6 }
+```
 
 ## find
 
-Finds records in collection by id or object filter.
+Find records by id, by object filter, or return all.
 
 **Parameters**
 
--   `key` **([string][8] \| [number][9])** (optional) by id, or object
+- `key` **string | number | object** (optional) — an id, or an object of fields to match
 
-**Examples**
+**Returns** an array of matching records (a copy — safe to mutate the array itself).
 
-```javascript
+```js
 // find all
-let all = collection.find();
-```
+let all = pets.find();
 
-```javascript
 // find by id
-let record = collection.find(1);
+let record = pets.find("14rj345k9");
+
+// filter by object (all keys must match)
+let dogs = pets.find({ type: "dog" });
 ```
 
-```javascript
-// filter by object
-let dogs = collection.find({"type": "dog"});
-```
-
-Returns **[array][7]** matching records
+> **Note:** if the filter object contains an `id` key, matching is by id only — other keys are ignored.
 
 ## remove
 
-Remove record(s) from collection.  Leverages same functionality as `find`
+Remove record(s) from the collection using the same matching rules as `find`.
 
 **Parameters**
 
--   `entry` **any** (optional)
+- `entry` **string | number | object** — an id, or an object of fields to match
 
-**Examples**
+**Returns** the array of removed records (empty if nothing matched). Removing by no-arg or array is a no-op.
 
-```javascript
+```js
+// remove by id
+let removed = pets.remove("14rj345k9");
+// > [{ id: "14rj345k9", name: "Yonkers", age: 5 }]
+
 // remove all records by type
-let removed = collection.remove({"type": "cat"});
-// > []
+let removed = pets.remove({ type: "cat" });
+// > [{ id: "...", name: "Whiskers" }, { id: "...", name: "Mittens" }]
 ```
 
-Returns **[array][7]** records removed
+## clear
 
-[1]: #constructor
+Remove all records from the collection. Returns nothing.
 
-[2]: #add
+```js
+pets.clear();
+```
 
-[3]: #find
+## dump
 
-[4]: #remove
+Download the collection as a `.json` file (browser only — uses `document` and `Blob`). The file is named after the store key, or `data.json` for in-memory collections.
 
-[5]: #count
-
-[6]: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object
-
-[7]: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array
-
-[8]: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String
+```js
+pets.dump(); // downloads "pets.json"
+```
